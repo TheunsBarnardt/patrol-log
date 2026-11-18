@@ -82,6 +82,8 @@ export const ERROR_CODES = {
   MEMBERS_NO_RESULTS: { status: 404, message: "No members found" },
   MEMBERS_DUPLICATE_CALL_SIGN: { status: 409, message: "That call sign is already in use" },
   MEMBERS_INVALID_CALL_SIGN: { status: 422, message: "Enter a valid call sign (at least 2 characters)" },
+  MEMBERS_CANNOT_DELETE_SELF: { status: 409, message: "You cannot delete your own account" },
+  MEMBERS_ON_ACTIVE_PATROL: { status: 409, message: "Stand this member down from their active patrol before deleting" },
 
   // data/emergency-contacts-directory
   EMERGENCY_UNAUTHORIZED: { status: 401, message: "Please log in" },

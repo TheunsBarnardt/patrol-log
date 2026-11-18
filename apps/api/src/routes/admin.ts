@@ -25,13 +25,19 @@ import {
   hotspots,
   loginAttempts,
   livePins,
+  messageChannelMembers,
+  messageReads,
+  messages,
   nextOfKin,
+  obEntries,
+  obEntryResponders,
   patrolBreadcrumbs,
   patrolEscalationEvents,
   patrolGuests,
   patrolMembers,
   patrollers,
   patrols,
+  pushTokens,
   residents,
   sectors,
   vehicleMembers,
@@ -879,6 +885,49 @@ admin.post("/members/:id/unlock", async (c) => {
   await clearLoginLock(db, target);
   await logAudit(db, "admin.member.unlocked", auth, { member_id: id, call_sign: target.callSign });
   return c.json({ ok: true, locked: false });
+});
+
+/** system_admin (e.g. SYS01): permanently remove a member account */
+admin.delete("/members/:id", requireAccessLevel("system_admin"), async (c) => {
+  const auth = getAuth(c);
+  const id = c.req.param("id");
+  const db = getDb(c.env);
+
+  const target = await db.query.patrollers.findFirst({ where: eq(patrollers.id, id) });
+  if (!target || target.cpfId !== auth.patroller.cpf_id) throw new AppError("MEMBERS_NO_RESULTS");
+  if (target.id === auth.patroller.id) throw new AppError("MEMBERS_CANNOT_DELETE_SELF");
+
+  const activeMembership = await db.query.patrolMembers.findFirst({
+    where: and(eq(patrolMembers.patrollerId, id), isNull(patrolMembers.endTime)),
+  });
+  if (activeMembership) throw new AppError("MEMBERS_ON_ACTIVE_PATROL");
+
+  // Explicit cleanup (D1 FK cascade is not always enforced)
+  await db.delete(devices).where(eq(devices.patrollerId, id));
+  await db.delete(nextOfKin).where(eq(nextOfKin.patrollerId, id));
+  await db.delete(pushTokens).where(eq(pushTokens.patrollerId, id));
+  await db.delete(messageChannelMembers).where(eq(messageChannelMembers.patrollerId, id));
+  await db.delete(messageReads).where(eq(messageReads.patrollerId, id));
+  await db.delete(obEntryResponders).where(eq(obEntryResponders.patrollerId, id));
+  await db.delete(loginAttempts).where(eq(loginAttempts.callSign, target.callSign));
+  await db
+    .delete(livePins)
+    .where(and(eq(livePins.cpfId, target.cpfId), eq(livePins.callSign, target.callSign)));
+  await db.update(vehicles).set({ patrollerId: null }).where(eq(vehicles.patrollerId, id));
+  await db.update(messages).set({ senderId: null }).where(eq(messages.senderId, id));
+  await db.update(auditLog).set({ actorPatrollerId: null }).where(eq(auditLog.actorPatrollerId, id));
+  await db.update(obEntries).set({ closedById: null }).where(eq(obEntries.closedById, id));
+  await db.update(obEntries).set({ capturedById: null }).where(eq(obEntries.capturedById, id));
+  // Keep historical patrol rows; membership links are removed so the account can go.
+  await db.delete(patrolMembers).where(eq(patrolMembers.patrollerId, id));
+  await db.delete(patrollers).where(eq(patrollers.id, id));
+
+  await logAudit(db, "admin.member.deleted", auth, {
+    member_id: id,
+    call_sign: target.callSign,
+    name: target.name,
+  });
+  return c.json({ ok: true });
 });
 
 admin.post("/members/:id/next-of-kin", async (c) => {

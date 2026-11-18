@@ -116,6 +116,13 @@ export function MembersPage({ embedded = false }: { embedded?: boolean }) {
       setEditRow((cur) => (cur?.id === id ? { ...cur, locked: false, lockedUntil: null, failedLoginAttempts: 0 } : cur));
     },
   });
+  const remove = useMutation({
+    mutationFn: (id: string) => adminFetch(`/admin/members/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin.members"] });
+      setEditRow(null);
+    },
+  });
   const importMut = useMutation({
     mutationFn: (rows: any[]) => adminFetch<{ imported: number; skipped: number; errors: string[] }>("/admin/members/import", { method: "POST", body: JSON.stringify({ rows }) }),
     onSuccess: (res) => {
@@ -259,6 +266,16 @@ export function MembersPage({ embedded = false }: { embedded?: boolean }) {
                 <RowActions
                   onUnlock={needsUnlock(r) ? () => unlock.mutate(r.id) : undefined}
                   onEdit={() => openEdit(r)}
+                  onDelete={
+                    isSysAdmin
+                      ? () => {
+                          if (!confirm(`Delete member ${r.callSign} (${r.name})?\n\nThis permanently removes their login. Stand them down first if they are on patrol.`)) return;
+                          remove.mutate(r.id, {
+                            onError: (err) => alert(err instanceof Error ? err.message : "Delete failed"),
+                          });
+                        }
+                      : undefined
+                  }
                 />
               ),
             },
