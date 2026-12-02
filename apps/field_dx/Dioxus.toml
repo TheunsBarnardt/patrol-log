@@ -1,0 +1,13 @@
+[application]
+name = "patrol-log-field"
+default_platform = "web"
+
+[web.app]
+title = "Patrol Log"
+
+[web.watcher]
+reload_html = true
+
+[web.resource]
+style = []
+script = []

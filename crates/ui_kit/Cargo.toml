@@ -1,0 +1,10 @@
+[package]
+name = "patrol-log-ui-kit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vendored Rust/UI-style Dioxus components for Patrol Log (no React)"
+
+[dependencies]
+dioxus = { workspace = true }
+patrol-log-shared = { workspace = true }

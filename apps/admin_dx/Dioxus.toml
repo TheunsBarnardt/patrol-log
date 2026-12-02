@@ -1,0 +1,13 @@
+[application]
+name = "patrol-log-admin"
+default_platform = "web"
+
+[web.app]
+title = "Patrol Log Admin"
+
+[web.watcher]
+reload_html = true
+
+[web.resource]
+style = []
+script = []

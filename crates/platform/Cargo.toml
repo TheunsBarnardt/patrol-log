@@ -1,0 +1,24 @@
+[package]
+name = "patrol-log-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Platform adapters (web + mobile) for Patrol Log Rust apps"
+
+[features]
+default = ["web"]
+web = ["gloo-net", "gloo-storage", "wasm-bindgen", "web-sys", "js-sys"]
+native = ["reqwest"]
+
+[dependencies]
+patrol-log-shared = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+async-trait = "0.1"
+gloo-net = { workspace = true, optional = true }
+gloo-storage = { workspace = true, optional = true }
+wasm-bindgen = { workspace = true, optional = true }
+web-sys = { workspace = true, optional = true }
+js-sys = { workspace = true, optional = true }
+
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"], optional = true }
