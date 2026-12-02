@@ -8,6 +8,12 @@ Production branch (`master`) must stay on React/Expo until you approve.
 - Cloudflare Pages Functions proxies under each app’s `functions/api/`
 - Version line starts at `1.0.0`
 
+## Open PR (not merged)
+
+Compare / open PR: https://github.com/TheunsBarnardt/patrol-log/compare/master...rust?expand=1
+
+Branch `rust` is pushed with the Dioxus apps. **Do not merge** until you explicitly approve cutover.
+
 ## Steps when approved
 
 1. Merge PR `rust` → `master` (or current production branch)
